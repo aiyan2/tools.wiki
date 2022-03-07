@@ -1,5 +1,7 @@
 # Introduction 
 PKI certificates play a very important role for traffic encryption ( ssl or ipsec) and user authentication due to its asymmetric manner. 
+It's easily to be confused by the **local **and **remote **certificate, however, just remember, local means the device (NGFW here) holds the private key, the remote does not ( but only pub-key encapsulated by certs). 
+
 # Roles of the certificate
 
 - Device Identification ( to authenticate the device before providing service) 
@@ -26,18 +28,18 @@ There is also factory back cert shipped together with the device,  just in case 
 Using for vpn cert setting in order to provide all kinds of ssl services ( rsa, dsa, ecdsa, ed etc)
 
 ```
-    edit "Fortinet_CA_SSL"    ---> default CA certificate to generate new server certificates for ssl inspection 
-    edit "Fortinet_SSL"
-    edit "Fortinet_SSL_RSA1024"
-    edit "Fortinet_SSL_RSA2048"
-    edit "Fortinet_SSL_RSA4096"
-    edit "Fortinet_SSL_DSA1024"
-    edit "Fortinet_SSL_DSA2048"
-    edit "Fortinet_SSL_ECDSA256"
-    edit "Fortinet_SSL_ECDSA384"
-    edit "Fortinet_SSL_ECDSA521"
-    edit "Fortinet_SSL_ED25519"
-    edit "Fortinet_SSL_ED448"
+    edit "NGFE_CA_SSL" ---> default CA cert generate new server cert for ssl inspection 
+    edit "NGFE_SSL"
+    edit "NGFE_SSL_RSA1024"
+    edit "NGFE_SSL_RSA2048"
+    edit "NGFE_SSL_RSA4096"
+    edit "NGFE_SSL_DSA1024"
+    edit "NGFE_SSL_DSA2048"
+    edit "NGFE_SSL_ECDSA256"
+    edit "NGFE_SSL_ECDSA384"
+    edit "NGFE_SSL_ECDSA521"
+    edit "NGFE_SSL_ED25519"
+    edit "NGFE_SSL_ED448"
 
 ```
 
@@ -63,8 +65,11 @@ As alternative to CRL list, ocsp is a online service usually provided by CA
 - scep 
 automated method for signing up for certificates, by sign request messages
 - CMP (Certificate Management Protocol) 
- 
-## @todo
 
-1. is the private key of the factory certs stored in IC? 
+## User Authentication
+The principle of user auth by cert is quite simple, just to validate the user holds to private key is fairly enough. To archive that, just simply compute a RND with the public key and ask the client to decrypt it . Or , in some cases, it's validated in advance at client OS level and for the NGFW, just make sure the CA of the client cert is the validated one.
+- create user peer at device ( subject and CA ) 
+- install user certs to client devices 
+- when access, the client ( browser) will pop-up certs for selection and send to devices
+- if match, continue to access, or fail back if NOK.
 
